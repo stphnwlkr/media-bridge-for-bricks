@@ -16,10 +16,9 @@
 		}
 		const originalUploading = libraryPrototype.uploading;
 		libraryPrototype.uploading = function ( attachment ) {
-			// WordPress normally replaces the Upload view with its native Browse
-			// view as soon as a file enters the queue. The manager upload flow owns
-			// this transition and closes into its attachment editor when complete.
-			if ( this.frame?.uplinkMbbManagerUpload && 'upload' === this.frame.content.mode() ) {
+			// Keep staged uploads visible until their server-side work settles.
+			if ( ( this.frame?.uplinkMbbManagerUpload || this.frame?.uplinkMbbUploadPending?.() )
+				&& 'upload' === this.frame.content.mode() ) {
 				return;
 			}
 			return originalUploading.apply( this, arguments );
@@ -222,6 +221,7 @@
 			if ( currentView ) {
 				currentView.resetAndFetch();
 			}
+			await frame.uplinkMbbRecordUploadSuccess?.( id, attachment );
 		}
 	}
 
@@ -476,6 +476,8 @@
 			this.$inspectorCaption = $( '<textarea rows="3" class="uplink-mbb-modal-inspector-caption" />' );
 			this.$inspectorDescription = $( '<textarea rows="4" class="uplink-mbb-modal-inspector-description" />' );
 			this.$inspectorNotice = $( '<p class="uplink-mbb-modal-inspector-notice" role="status" />' );
+			this.$inspectorOptimize = $( '<button type="button" class="button" hidden />' ).text( config.strings.optimizeImage )
+				.on( 'click', () => this.optimizeInspectedImage() );
 			this.$inspectorReplace = $( '<button type="button" class="button" />' ).text( config.strings.replaceAction ).attr( { title: window.uplinkMbbReplacement?.strings.title || 'Replace file', 'aria-label': window.uplinkMbbReplacement?.strings.title || 'Replace file' } ).prepend( config.actionIcons.replace );
 			this.$inspectorReplace.on( 'click', async () => {
 				if ( ! await this.persistInspectorChanges() ) return;
@@ -531,6 +533,7 @@
 					$( '<div class="uplink-mbb-modal-inspector-actions" />' ).append(
 						this.$inspectorEditImage,
 						this.$inspectorReplace,
+						this.$inspectorOptimize,
 						$( '<button type="button" class="button uplink-mbb-modal-inspector-save" />' ).text( config.strings.saveAction ).attr( { title: config.strings.saveChanges, 'aria-label': config.strings.saveChanges } ).prepend( config.actionIcons.save ),
 						this.$inspectorInsert
 					),
@@ -969,6 +972,7 @@
 			);
 			this.$inspectorFilename.text( media.filename || media.title );
 			this.$inspectorReplace.prop( 'hidden', ! media.canEdit || ! window.uplinkMbbReplacement );
+			this.$inspectorOptimize.prop( 'hidden', ! window.uplinkMbbCreateConversion || ! ( media.canConvert || ( media.conversion && media.canRestore ) ) );
 			this.$inspectorTitle.val( media.title || '' );
 			this.$inspectorAlt.val( media.alt || '' );
 			this.$inspectorDecorative.prop( 'checked', Boolean( media.decorative ) );
@@ -1189,6 +1193,44 @@
 			if ( media.imageEditUrl || media.editUrl ) {
 				window.location.href = media.imageEditUrl || media.editUrl;
 			}
+		},
+
+		async optimizeInspectedImage() {
+			const id = this.inspectedId;
+			if ( this.optimizationDialog || ! await this.persistInspectorChanges() || id !== this.inspectedId || this.optimizationDialog ) return;
+			const media = this.media.find( item => Number( item.id ) === id );
+			if ( ! media || ! window.uplinkMbbCreateConversion || ! ( media.canConvert || ( media.conversion && media.canRestore ) ) ) return;
+
+			const $dialog = $( '<dialog class="uplink-mbb-comparison-dialog" />' ).attr( 'aria-label', config.strings.optimizeImage );
+			const $done = $( '<button type="button" class="button" />' ).text( config.strings.close );
+			const $root = $( '<div />' );
+			const $body = $( '<div class="uplink-mbb-attachment-dialog" />' ).append( $root );
+			$dialog.append( $( '<header />' ).append( $( '<strong />' ).text( media.filename ), $done ), $body );
+			const dialog = $dialog[0];
+			this.optimizationDialog = dialog;
+			const refresh = async () => {
+				const data = await request( 'uplink_mbb_get_attachment', { attachment_id: id } );
+				Object.assign( media, data );
+				await hydrateAttachment( wp.media.attachment( id ), id );
+				this.renderMedia();
+				if ( id === this.inspectedId ) this.showInspector( id );
+				return data;
+			};
+			const converter = window.uplinkMbbCreateConversion( $root[0], {
+				onChange: refresh,
+				onBusy: busy => $done.prop( 'disabled', busy ),
+			} );
+			$done.on( 'click', () => dialog.close() );
+			$dialog.on( 'keydown', event => event.stopPropagation() );
+			$dialog.on( 'cancel', event => { if ( $done.prop( 'disabled' ) ) event.preventDefault(); } );
+			$dialog.one( 'close', () => {
+				converter.destroy();
+				this.optimizationDialog = null;
+				$dialog.remove();
+			} );
+			this.controller.$el.closest( '.media-modal' ).after( $dialog );
+			converter.render( media );
+			dialog.showModal();
 		},
 
 		async insertInspected( event ) {

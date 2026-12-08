@@ -69,6 +69,7 @@ final class Native_Media_Library {
 		wp_add_inline_style( 'uplink-mbb-media-modal', $this->custom_color_css( true ) );
 		Upload_Workspace::ui_assets( array( 'uplink-mbb-media-modal' ) );
 		wp_enqueue_script( 'uplink-mbb-media-modal', UPLINK_MBB_URL . 'assets/media-modal.js', array( 'media-views', 'wp-util', 'uplink-mbb-upload-workspace' ), UPLINK_MBB_ASSET_VERSION, true );
+		Image_Conversion::assets( true );
 		wp_localize_script(
 			'uplink-mbb-media-modal',
 			'uplinkMbbMediaModal',
@@ -105,6 +106,7 @@ final class Native_Media_Library {
 					'fileInfo'       => __( 'Metadata', 'uplink-media-manager' ),
 					'exif'           => __( 'EXIF', 'uplink-media-manager' ),
 					'optimization'   => __( 'Optimization', 'uplink-media-manager' ),
+					'optimizeImage' => __( 'Optimize image', 'uplink-media-manager' ),
 					'fullFilePath' => __( 'Full file path', 'uplink-media-manager' ),
 					'copyPath' => __( 'Copy', 'uplink-media-manager' ),
 					'pathCopied' => __( 'File path copied.', 'uplink-media-manager' ),
