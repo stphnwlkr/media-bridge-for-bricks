@@ -2,9 +2,9 @@
 Contributors: stphnwlkr
 Tags: media library, folders, image optimization, gallery, bricks
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -191,6 +191,10 @@ No ongoing synchronization runs. Import copies supported source folders and opti
 The plugin preserves its folders, assignments, settings, and metadata.
 
 == Changelog ==
+
+= 1.3.0 =
+* Tested with WordPress 7.2.
+* Add an optional WebP optimizer for JPEG and PNG files in the enhanced upload queue when Cimo is unavailable. Preview the smaller file or switch back to the original before uploading.
 
 = 1.2.2 =
 * Fixes an issue where clicking a Ramka Gallery thumbnail in Gutenberg could open the image inside the editing frame and trigger an editor error. Thumbnails now select the gallery block in the editor.

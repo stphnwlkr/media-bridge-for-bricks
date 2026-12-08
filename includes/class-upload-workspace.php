@@ -70,6 +70,7 @@ final class Upload_Workspace {
 		wp_enqueue_script( 'uplink-mbb-upload-workspace', UPLINK_MBB_URL . 'assets/upload-workspace.js', array( 'jquery' ), UPLINK_MBB_ASSET_VERSION, true );
 		wp_localize_script( 'uplink-mbb-upload-workspace', 'uplinkMbbUploadConfig', array(
 			'cimoAvailable' => self::cimo_available(),
+			'uploadEncoder' => isset( get_allowed_mime_types()['webp'] ) ? add_query_arg( 'ver', UPLINK_MBB_ASSET_VERSION, UPLINK_MBB_URL . 'assets/image-encode-worker.js' ) : '',
 			'maxUploadBytes' => wp_max_upload_size(),
 			'maxUploadSize' => size_format( wp_max_upload_size() ),
 			'strings' => array(
@@ -98,6 +99,13 @@ final class Upload_Workspace {
 				/* translators: %s: File name. */
 				'removeFile' => __( 'Remove %s', 'uplink-media-manager' ),
 				'renameUploadHelp' => __( 'You can rename optimized files too. The extension matches the file format.', 'uplink-media-manager' ),
+				'optimizeUpload' => __( 'Optimize as WebP', 'uplink-media-manager' ),
+				'optimizingUpload' => __( 'Optimizing…', 'uplink-media-manager' ),
+				'undoUploadOptimization' => __( 'Use original', 'uplink-media-manager' ),
+				'optimizedUpload' => __( 'Optimized as WebP', 'uplink-media-manager' ),
+				'uploadOptimizationNoSavings' => __( 'WebP was not smaller. Original kept.', 'uplink-media-manager' ),
+				'uploadOptimizationFailed' => __( 'Could not optimize this image. Original kept.', 'uplink-media-manager' ),
+				'uploadOptimizationHelp' => __( 'WebP keeps the image dimensions and removes embedded metadata.', 'uplink-media-manager' ),
 				/* translators: %d: Number of files to retry. */
 				'retryFiles' => __( 'Retry %d', 'uplink-media-manager' ),
 				'topLevel' => __( 'Top level', 'uplink-media-manager' ),
