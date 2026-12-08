@@ -8,12 +8,21 @@
 	const { Button, Disabled, Modal, PanelBody, Placeholder, RangeControl, SelectControl, ToggleControl } = components;
 	const { __, sprintf } = i18n;
 
-	const collectionOptions = [ { label: __( 'Choose a folder', 'media-bridge-for-bricks' ), value: 0 } ].concat(
-		config.collections.map( ( collection ) => ( {
-			label: `${ collection.parent ? '— ' : '' }${ collection.name }`,
-			value: collection.id,
-		} ) )
-	);
+	function useCollectionOptions() {
+		const [ collections, setCollections ] = element.useState( () => config.collections );
+		element.useEffect( () => {
+			const update = () => setCollections( config.collections );
+			document.addEventListener( 'uplink-mbb-collection-created', update );
+			update();
+			return () => document.removeEventListener( 'uplink-mbb-collection-created', update );
+		}, [] );
+		return [ { label: __( 'Choose a folder', 'media-bridge-for-bricks' ), value: 0 } ].concat(
+			collections.map( ( collection ) => ( {
+				label: `${ collection.parent ? '— ' : '' }${ collection.name }`,
+				value: collection.id,
+			} ) )
+		);
+	}
 
 	const layoutOptions = [
 		{ label: __( 'Slider', 'media-bridge-for-bricks' ), value: 'slider' },
@@ -36,6 +45,7 @@
 
 	registerBlockType( 'uplinkpress/bricks-collection-gallery', {
 		edit( { attributes, setAttributes } ) {
+			const collectionOptions = useCollectionOptions();
 			const previewRef = element.useRef( null );
 			element.useEffect( () => {
 				const root = previewRef.current;
@@ -536,6 +546,7 @@
 	} );
 	registerBlockType( 'uplinkpress/bricks-ramka-gallery', {
 		edit( { attributes, setAttributes } ) {
+			const collectionOptions = useCollectionOptions();
 			const blockProps = useBlockProps();
 			const collection = el( SelectControl, {
 				label: config.managerLabel || __( 'Photo folder', 'uplink-media-manager' ),

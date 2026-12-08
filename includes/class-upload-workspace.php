@@ -67,7 +67,7 @@ final class Upload_Workspace {
 		if ( self::cimo_available() ) wp_add_inline_script( 'wp-hooks', "['cimo.selectFiles.allowedLocations', 'cimo.dropZone.allowedLocations'].forEach(function (hook) { wp.hooks.addFilter(hook, 'uplink-media-bridge/upload-workspace', function (locations) { locations = Array.isArray(locations) ? locations : []; return locations.indexOf('" . self::SELECTOR . "') === -1 ? locations.concat(['" . self::SELECTOR . "']) : locations; }); });" );
 		wp_enqueue_style( 'uplink-mbb-upload-workspace', UPLINK_MBB_URL . 'assets/media-modal.css', array(), UPLINK_MBB_ASSET_VERSION );
 		self::ui_assets( array( 'uplink-mbb-upload-workspace' ) );
-		wp_enqueue_script( 'uplink-mbb-upload-workspace', UPLINK_MBB_URL . 'assets/upload-workspace.js', array( 'jquery' ), UPLINK_MBB_ASSET_VERSION, true );
+		wp_enqueue_script( 'uplink-mbb-upload-workspace', UPLINK_MBB_URL . 'assets/upload-workspace.js', array( 'jquery', 'wp-hooks' ), UPLINK_MBB_ASSET_VERSION, true );
 		wp_localize_script( 'uplink-mbb-upload-workspace', 'uplinkMbbUploadConfig', array(
 			'cimoAvailable' => self::cimo_available(),
 			'uploadEncoder' => isset( get_allowed_mime_types()['webp'] ) ? add_query_arg( 'ver', UPLINK_MBB_ASSET_VERSION, UPLINK_MBB_URL . 'assets/image-encode-worker.js' ) : '',
@@ -106,6 +106,12 @@ final class Upload_Workspace {
 				'uploadOptimizationNoSavings' => __( 'WebP was not smaller. Original kept.', 'uplink-media-manager' ),
 				'uploadOptimizationFailed' => __( 'Could not optimize this image. Original kept.', 'uplink-media-manager' ),
 				'uploadOptimizationHelp' => __( 'WebP keeps the image dimensions and removes embedded metadata.', 'uplink-media-manager' ),
+				/* translators: %1$s: Image size in megapixels. %2$s: Uplink safety cutoff in megapixels. */
+				'cimoImageTooLarge' => __( 'Uplink skipped Cimo for this %1$s MP JPEG. Uplink’s safety cutoff for Cimo is about %2$s MP. Resize a copy before uploading.', 'uplink-media-manager' ),
+				/* translators: %s: Image size in megapixels. */
+				'webpImageTooLarge' => __( 'This JPEG is %s megapixels. Uplink can optimize JPEGs up to 25 megapixels.', 'uplink-media-manager' ),
+				/* translators: %s: Image size in megapixels. */
+				'imagePreviewTooLarge' => __( 'Preview skipped for this %s-megapixel JPEG.', 'uplink-media-manager' ),
 				/* translators: %d: Number of files to retry. */
 				'retryFiles' => __( 'Retry %d', 'uplink-media-manager' ),
 				'topLevel' => __( 'Top level', 'uplink-media-manager' ),
@@ -121,6 +127,10 @@ final class Upload_Workspace {
 				/* translators: %1$d: Successful uploads. %2$d: Failed uploads. */
 				'uploadResult' => __( '%1$d uploaded · %2$d failed', 'uplink-media-manager' ),
 				'uploading' => __( 'Uploading…', 'uplink-media-manager' ),
+				'continueUpload' => __( 'Continue in background', 'uplink-media-manager' ),
+				'uploadWaiting' => __( 'WordPress is still waiting for the upload to finish. You can close this window and let it continue in the background.', 'uplink-media-manager' ),
+				'preparingCimoUpload' => __( 'Preparing images with Cimo…', 'uplink-media-manager' ),
+				'cimoPreparationFailed' => __( 'Cimo did not finish. The original files are ready to upload.', 'uplink-media-manager' ),
 				/* translators: %1$d: Completed uploads. %2$d: Total uploads. */
 				'uploadingFiles' => __( '%1$d of %2$d finished', 'uplink-media-manager' ),
 				'validFileName' => __( 'Enter a file name without slashes.', 'uplink-media-manager' ),

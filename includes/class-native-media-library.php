@@ -59,6 +59,7 @@ final class Native_Media_Library {
 		if ( ! current_user_can( 'upload_files' ) || ! $this->folders->is_available() || empty( $settings['default_media_screen'] ) ) {
 			return;
 		}
+		if ( wp_script_is( 'uplink-mbb-media-modal', 'enqueued' ) ) return;
 		Upload_Workspace::assets();
 		Exif_Map::assets();
 		$manager_label = $this->manager_label();
@@ -94,6 +95,7 @@ final class Native_Media_Library {
 				'parentCountDisplay' => Plugin::settings()['parent_count_display'],
 				'defaultMediaScreen' => ! empty( Plugin::settings()['default_media_screen'] ),
 				'strings'    => array(
+
 					'allMedia'       => __( 'All media', 'uplink-media-manager' ),
 					'collapseCollection' => __( 'Collapse folder', 'uplink-media-manager' ),
 					'collections'    => __( 'Folders', 'uplink-media-manager' ),
@@ -215,6 +217,12 @@ final class Native_Media_Library {
 					'uploadOptimizationNoSavings' => __( 'WebP was not smaller. Original kept.', 'uplink-media-manager' ),
 					'uploadOptimizationFailed' => __( 'Could not optimize this image. Original kept.', 'uplink-media-manager' ),
 					'uploadOptimizationHelp' => __( 'WebP keeps the image dimensions and removes embedded metadata.', 'uplink-media-manager' ),
+					/* translators: %1$s: Image size in megapixels. %2$s: Uplink safety cutoff in megapixels. */
+					'cimoImageTooLarge' => __( 'Uplink skipped Cimo for this %1$s MP JPEG. Uplink’s safety cutoff for Cimo is about %2$s MP. Resize a copy before uploading.', 'uplink-media-manager' ),
+					/* translators: %s: Image size in megapixels. */
+					'webpImageTooLarge' => __( 'This JPEG is %s megapixels. Uplink can optimize JPEGs up to 25 megapixels.', 'uplink-media-manager' ),
+					/* translators: %s: Image size in megapixels. */
+					'imagePreviewTooLarge' => __( 'Preview skipped for this %s-megapixel JPEG.', 'uplink-media-manager' ),
 					'validFileName' => __( 'Enter a file name without slashes.', 'uplink-media-manager' ),
 					'fileReady' => __( 'Ready', 'uplink-media-manager' ),
 					'fileOverLimit' => __( 'Over the upload limit', 'uplink-media-manager' ),
@@ -227,6 +235,10 @@ final class Native_Media_Library {
 					/* translators: %d is the number of failed files ready to retry. */
 					'retryFiles' => __( 'Retry %d', 'uplink-media-manager' ),
 					'uploading' => __( 'Uploading…', 'uplink-media-manager' ),
+					'continueUpload' => __( 'Continue in background', 'uplink-media-manager' ),
+					'uploadWaiting' => __( 'WordPress is still waiting for the upload to finish. You can close this window and let it continue in the background.', 'uplink-media-manager' ),
+					'preparingCimoUpload' => __( 'Preparing images with Cimo…', 'uplink-media-manager' ),
+					'cimoPreparationFailed' => __( 'Cimo did not finish. The original files are ready to upload.', 'uplink-media-manager' ),
 					/* translators: 1: number of finished uploads, 2: total number of uploads. */
 					'uploadingFiles' => __( '%1$d of %2$d finished', 'uplink-media-manager' ),
 					/* translators: 1: number of successful uploads, 2: number of failed uploads. */
@@ -1565,7 +1577,8 @@ final class Native_Media_Library {
 			$this->folders->append_position( $saved_id, $parent );
 		}
 
-		wp_send_json_success( array( 'term_id' => $saved_id ) );
+		$saved_term = $this->folders->get_term( $saved_id );
+		wp_send_json_success( array( 'term_id' => $saved_id, 'name' => wp_specialchars_decode( $saved_term->name ?? $name ) ) );
 	}
 
 	public function ajax_reorder_collections(): void {

@@ -31,11 +31,11 @@ final class Image_Conversion {
 			'ajaxUrl' => admin_url( 'admin-ajax.php' ), 'nonce' => wp_create_nonce( 'uplink_mbb_image_conversion' ), 'enabled' => ! empty( Plugin::settings()['image_conversion'] ), 'formats' => self::enabled_formats(), 'settingsUrl' => admin_url( 'upload.php?page=media-bridge-for-bricks&tab=compression#uplink-mbb-compression-settings' ), 'worker' => UPLINK_MBB_URL . 'assets/image-encode-worker.js?v=' . UPLINK_MBB_ASSET_VERSION,
 			'strings' => array(
 				'sizesTitle' => __( 'Image sizes', 'uplink-media-manager' ),
-				'allSizes' => __( 'All sizes', 'uplink-media-manager' ), 'mainOnly' => __( 'Main image only', 'uplink-media-manager' ), 'chooseSizes' => __( 'Selected sizes', 'uplink-media-manager' ),
+				'allSizes' => __( 'All eligible sizes', 'uplink-media-manager' ), 'mainOnly' => __( 'Main image only', 'uplink-media-manager' ), 'chooseSizes' => __( 'Selected sizes', 'uplink-media-manager' ),
 				'excludedSize' => __( 'Excluded in Settings. Check to include for this image.', 'uplink-media-manager' ),
-				'exclusionsHint' => __( 'All sizes honors Settings exclusions. Choose Selected sizes to override them for this image.', 'uplink-media-manager' ),
+				'exclusionsHint' => __( 'All eligible sizes respects your Settings exclusions. Choose Selected sizes to include an excluded file.', 'uplink-media-manager' ),
 				'sizeHint' => __( 'Includes existing WordPress and custom sizes. Sizes that share a file are processed together once. Unselected files keep their current format.', 'uplink-media-manager' ),
-				'scopeLabel' => __( 'Optimize', 'uplink-media-manager' ), 'tooLarge' => __( 'A file exceeds the 40-megapixel limit. Choose the main image or select smaller sizes.', 'uplink-media-manager' ),
+				'scopeLabel' => __( 'Optimize', 'uplink-media-manager' ), 'tooLarge' => __( 'Files above Uplink’s 40-megapixel limit keep their current format.', 'uplink-media-manager' ),
 				'sizeInventory' => __( 'Available image files', 'uplink-media-manager' ), 'originalUpload' => __( 'Original upload', 'uplink-media-manager' ), 'selectionEmpty' => __( 'Select at least one image size before applying compression.', 'uplink-media-manager' ),
 				'selectedFiles' => __( 'files selected', 'uplink-media-manager' ), 'totalFiles' => __( 'files available', 'uplink-media-manager' ),
 				'previewOnly' => __( 'Previews show the main image. Only your selected sizes will be saved.', 'uplink-media-manager' ),
@@ -191,7 +191,12 @@ final class Image_Conversion {
 		$job = self::job( $token );
 		if ( ! in_array( $scope, array( 'all', 'main', 'selected' ), true ) ) self::fail( __( 'Choose a valid image-size option.', 'uplink-media-manager' ) );
 		$all = $job['all_files'] ?? $job['files'];
-		$keys = 'all' === $scope ? array_values( array_diff( array_keys( $all ), self::excluded_keys( $all, $job['aliases'] ) ) ) : ( 'main' === $scope ? array( 'full' ) : $sizes );
+		if ( 'all' === $scope ) {
+			$eligible = array_filter( $all, static fn( array $file ): bool => $file['available'] ?? true );
+			$keys = array_values( array_diff( array_keys( $eligible ), self::excluded_keys( $all, $job['aliases'] ) ) );
+		} else {
+			$keys = 'main' === $scope ? array( 'full' ) : $sizes;
+		}
 		if ( ! $keys ) self::fail( __( 'Select at least one image size.', 'uplink-media-manager' ) );
 		$selected = array();
 		foreach ( $keys as $key ) {

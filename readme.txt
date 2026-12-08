@@ -4,7 +4,7 @@ Tags: media library, folders, image optimization, gallery, bricks
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.3.1
+Stable tag: 1.3.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -193,6 +193,12 @@ The plugin preserves its folders, assignments, settings, and metadata.
 == Changelog ==
 
 [Full changelog on GitHub](https://github.com/stphnwlkr/media-bridge-for-bricks/blob/main/CHANGELOG.md).
+
+= 1.3.2 =
+* Retested upload, insert, and featured-image optimization on WordPress 7.2.
+* Skip oversized JPEGs before Cimo decoding and explain Uplink’s megapixel cutoff.
+* Optimize eligible WordPress image sizes during insertion while preserving originals above the 40-megapixel limit.
+* Keep the standalone Media Library and omit the experimental block-editor Media Manager.
 
 = 1.3.1 =
 * Keep the upload window open until queued files finish processing. Uploaded images become selectable after the batch completes.
