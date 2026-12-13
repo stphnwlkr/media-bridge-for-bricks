@@ -733,7 +733,12 @@ final class Native_Media_Library {
 		Upload_Workspace::ui_assets( array( 'uplink-mbb-enhanced-components' ) );
 		wp_enqueue_style( 'uplink-mbb-native-media', UPLINK_MBB_URL . 'assets/native-media.css', array(), $native_media_asset_version );
 		wp_add_inline_style( 'uplink-mbb-native-media', $this->custom_color_css() );
-		wp_enqueue_script( 'uplink-mbb-native-media', UPLINK_MBB_URL . 'assets/native-media.js', array( 'media-editor' ), $native_media_asset_version, true );
+		$native_media_dependencies = array( 'media-editor' );
+		if ( Focal_Point::enabled() ) {
+			Focal_Point::library_assets();
+			$native_media_dependencies[] = 'uplink-mbb-focal-point';
+		}
+		wp_enqueue_script( 'uplink-mbb-native-media', UPLINK_MBB_URL . 'assets/native-media.js', $native_media_dependencies, $native_media_asset_version . '.focal.1', true );
 		$this->enqueue_attachment_compatibility_assets();
 
 		$taxonomy        = get_taxonomy( $this->folders->taxonomy() );
@@ -1131,6 +1136,7 @@ final class Native_Media_Library {
 <wa-tab panel="file" id="uplink-mbb-attachment-file-tab" aria-selected="false" aria-controls="uplink-mbb-attachment-file-panel"><?php esc_html_e( 'Metadata', 'uplink-media-manager' ); ?></wa-tab>
 <wa-tab panel="exif" id="uplink-mbb-attachment-exif-tab" aria-selected="false" aria-controls="uplink-mbb-attachment-exif" hidden><?php esc_html_e( 'EXIF', 'uplink-media-manager' ); ?></wa-tab>
 <wa-tab panel="optimization" id="uplink-mbb-attachment-optimization-tab" aria-selected="false" aria-controls="uplink-mbb-attachment-optimization" hidden><?php esc_html_e( 'Optimization', 'uplink-media-manager' ); ?></wa-tab>
+<wa-tab panel="focal" id="uplink-mbb-attachment-focal-tab" aria-selected="false" aria-controls="uplink-mbb-attachment-focal-panel" hidden><?php esc_html_e( 'Focal point', 'uplink-media-manager' ); ?></wa-tab>
 								<wa-tab-panel name="main" id="uplink-mbb-attachment-main-panel" class="uplink-mbb-attachment-metadata-panel uplink-mbb-attachment-section uplink-mbb-attachment-fields" role="tabpanel" tabindex="0" aria-labelledby="uplink-mbb-attachment-main-tab"><div class="uplink-mbb-attachment-field-stack">
 																		<wa-input size="small" label="<?php esc_attr_e( 'Title', 'uplink-media-manager' ); ?>" type="text" id="uplink-mbb-attachment-title-input"></wa-input>
 																		<wa-textarea size="small" label="<?php esc_attr_e( 'Alt text', 'uplink-media-manager' ); ?>" id="uplink-mbb-attachment-alt" rows="3"></wa-textarea>
@@ -1161,6 +1167,7 @@ final class Native_Media_Library {
 								</wa-tab-panel>
 								<wa-tab-panel name="exif" class="uplink-mbb-attachment-metadata-panel uplink-mbb-attachment-exif" id="uplink-mbb-attachment-exif" role="tabpanel" tabindex="0" aria-labelledby="uplink-mbb-attachment-exif-tab" hidden><dl></dl></wa-tab-panel>
 								<wa-tab-panel name="optimization" class="uplink-mbb-attachment-metadata-panel uplink-mbb-optimization-details" id="uplink-mbb-attachment-optimization" role="tabpanel" tabindex="0" aria-labelledby="uplink-mbb-attachment-optimization-tab" hidden><div id="uplink-mbb-conversion-controls" hidden></div><div class="uplink-mbb-optimization-groups" id="uplink-mbb-attachment-optimization-list"></div></wa-tab-panel>
+								<wa-tab-panel name="focal" id="uplink-mbb-attachment-focal-panel" class="uplink-mbb-attachment-metadata-panel" role="tabpanel" aria-labelledby="uplink-mbb-attachment-focal-tab" hidden><div id="uplink-mbb-attachment-focal-point"></div></wa-tab-panel>
 							</wa-tab-group>
 							<div class="uplink-mbb-attachment-actions">
 								<a href="#" class="button" id="uplink-mbb-attachment-edit" title="<?php esc_attr_e( 'Edit image', 'uplink-media-manager' ); ?>" aria-label="<?php esc_attr_e( 'Edit image', 'uplink-media-manager' ); ?>" hidden><span class="dashicons dashicons-wordpress-alt" aria-hidden="true"></span><span><?php esc_html_e( 'Edit', 'uplink-media-manager' ); ?></span></a>
@@ -2324,6 +2331,10 @@ final class Native_Media_Library {
 
 		if ( $include_compat ) {
 			$data['compat'] = $this->attachment_compatibility_data( $attachment_id );
+			if ( $is_image && Focal_Point::enabled() && current_user_can( 'edit_post', $attachment_id ) ) {
+				$data['focalPoint'] = Focal_Point::attachment_data( $attachment_id );
+			}
+
 		}
 
 		return $data;
@@ -2348,8 +2359,11 @@ final class Native_Media_Library {
 			require_once ABSPATH . 'wp-admin/includes/media.php';
 		}
 
-		$exclude_folder_fields = function ( array $fields ): array {
+		$exclude_folder_fields = function ( array $fields ) use ( $attachment_id ): array {
 			unset( $fields[ $this->folders->taxonomy() ], $fields['uplink_mbb_collections'] );
+			if ( Focal_Point::enabled() && wp_attachment_is_image( $attachment_id ) && function_exists( 'wpcmfp_media_add_media_custom_field' ) ) {
+				unset( $fields['background_position_desktop'] );
+			}
 			return $fields;
 		};
 		add_filter( 'attachment_fields_to_edit', $exclude_folder_fields, PHP_INT_MAX );

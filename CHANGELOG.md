@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+- Add optional visual image focal points with a draggable marker, rule-of-thirds guides, and a live crop preview.
+- Set a default in the Enhanced Media Manager and an optional featured-image override in the WordPress post sidebar.
+- Apply positions as frontend CSS defaults in Bricks and WordPress so element styles can override them without `!important`.
+- Reuse existing attachment positions saved by Media Focus Point.
+
 ## 1.3.2
 - Retested upload, insert, and featured-image optimization on WordPress 7.2.
 - Skip oversized JPEGs before Cimo decoding and explain Uplink’s megapixel cutoff.

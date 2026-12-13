@@ -46,6 +46,9 @@ final class Plugin {
 		add_action( 'init', array( $folders, 'register' ) );
 		add_action( 'admin_init', array( $folders, 'maybe_recount' ), 20 );
 		new Native_Media_Library( $folders, is_admin() );
+		if ( Focal_Point::enabled() ) {
+			new Focal_Point();
+		}
 		add_action( 'wp_enqueue_media', array( Upload_Workspace::class, 'native_assets' ), 30 );
 		add_action( 'admin_enqueue_scripts', static function ( $hook ) {
 			if ( 'media-new.php' === $hook ) Upload_Workspace::native_assets();
@@ -85,7 +88,7 @@ final class Plugin {
 			'default_media_screen' => 1,
 			'manager_label' => 'Uplink Media Manager', 'native_media_collections' => 1,
 			'native_pagination' => 0, 'parent_count_display' => 'direct', 'prefer_media_bridge_folders' => 0,
-			'appearance' => 'auto', 'file_replacement' => 1, 'collection_gallery' => 1,
+			'appearance' => 'auto', 'file_replacement' => 1, 'image_focal_point' => 0, 'collection_gallery' => 1,
 			'compression_excluded_sizes' => array(), 'image_conversion' => 1, 'compression_webp' => 1, 'compression_avif' => 1, 'compression_jxl' => 0, 'compression_jpg' => 0,
 			'compression_roles' => array( 'administrator' ), 'restoration_roles' => array( 'administrator' ),
 			'show_exif' => 1, 'show_exif_revision' => '0', 'cimo_integration' => 1, 'exif_dynamic_data' => 1, 'exif_gps' => 0, 'exif_map' => 0,

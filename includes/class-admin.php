@@ -45,7 +45,7 @@ final class Admin {
 		$input = is_array( $input ) ? $input : array();
 		$current = Plugin::settings();
 		$result = array_merge( $current, Plugin::sanitize_appearance( $input, $current ) );
-		foreach ( array( 'default_media_screen', 'native_media_collections', 'native_pagination', 'file_replacement', 'image_conversion', 'compression_webp', 'compression_avif', 'compression_jxl', 'compression_jpg', 'show_exif', 'exif_dynamic_data', 'exif_gps', 'exif_map', 'cimo_integration', 'collection_gallery', 'prefer_media_bridge_folders' ) as $flag ) {
+		foreach ( array( 'default_media_screen', 'native_media_collections', 'native_pagination', 'file_replacement', 'image_focal_point', 'image_conversion', 'compression_webp', 'compression_avif', 'compression_jxl', 'compression_jpg', 'show_exif', 'exif_dynamic_data', 'exif_gps', 'exif_map', 'cimo_integration', 'collection_gallery', 'prefer_media_bridge_folders' ) as $flag ) {
 			if ( array_key_exists( $flag, $input ) ) $result[ $flag ] = empty( $input[ $flag ] ) ? 0 : 1;
 		}
 		if ( array_key_exists( 'show_exif', $input ) && (bool) $result['show_exif'] !== (bool) $current['show_exif'] ) $result['show_exif_revision'] = wp_generate_uuid4();
@@ -174,6 +174,20 @@ final class Admin {
 				<section class="uplink-mbb-card"><h2>Folder behavior</h2><?php if ( Plugin::bricks_is_active() && Plugin::bricks_interfaces_available() ) : ?><?php $this->toggle( 'prefer_media_bridge_folders', 'Use Uplink Media Manager folders in Bricks', $s, 'Selects Uplink Media Manager in the Bricks media manager even while HappyFiles is active. Turn this off to use Bricks’ automatic provider selection.' ); ?><p>Organize folders in WordPress or Bricks. Changes apply to the same records immediately.</p><?php endif; ?>
 				<label for="mbb-counts">Parent folder counts</label><select id="mbb-counts" name="uplink_mbb_settings[parent_count_display]"><?php foreach ( array( 'direct' => 'Direct assignments only', 'cumulative' => 'Including subfolders', 'direct_total' => 'Direct / including subfolders' ) as $value => $label ) : ?><option value="<?php echo esc_attr( $value ); ?>" <?php selected( $s['parent_count_display'], $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select><p class="description">For example, 17/23 means 17 items are assigned directly and 23 appear with the subfolders included.</p>
 				<div class="uplink-mbb-settings-subsection"><h3>Appearance</h3><label for="mbb-appearance">Color mode</label><select id="mbb-appearance" name="uplink_mbb_settings[appearance]"><?php foreach ( array( 'auto' => 'System', 'light' => 'Light', 'dark' => 'Dark' ) as $value => $label ) : ?><option value="<?php echo esc_attr( $value ); ?>" <?php selected( $s['appearance'], $value ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select></div>
+				<div class="uplink-mbb-settings-subsection">
+					<h3><?php esc_html_e( 'Image focal points', 'uplink-media-manager' ); ?></h3>
+					<?php $this->toggle( 'image_focal_point', __( 'Enable visual focal point pickers', 'uplink-media-manager' ), $s ); ?>
+					<p class="description"><?php esc_html_e( 'Off by default. A focal point controls which part of an image stays in view when its display area crops it. Set a default per image and an optional featured-image override per post.', 'uplink-media-manager' ); ?></p>
+					<details>
+						<summary><?php esc_html_e( 'How to use focal points', 'uplink-media-manager' ); ?></summary>
+						<ul>
+							<li><strong><?php esc_html_e( 'Uplink Media Library', 'uplink-media-manager' ); ?></strong> <?php esc_html_e( 'Use the Enhanced Media Manager, open an image, and choose Focal point. Drag the marker, use the Left and Top fields for precision, then select Save focal point. Existing Media Focus Point positions are available automatically.', 'uplink-media-manager' ); ?></li>
+							<li><strong><?php esc_html_e( 'WordPress block editor', 'uplink-media-manager' ); ?></strong> <?php esc_html_e( 'Set the featured image, then open Featured image focal point in the post sidebar. Set the position and save the post. Choose Use image default to clear the override.', 'uplink-media-manager' ); ?></li>
+							<li><?php echo wp_kses( __( '<strong>Bricks</strong> Select a Media Library image in a Bricks Image element to use its default. Set the image source to the Featured Image dynamic tag to use the post’s override. Edit the attachment position in Uplink’s Enhanced Media Manager.', 'uplink-media-manager' ), array( 'strong' => array(), 'code' => array() ) ); ?></li>
+						</ul>
+						<p><?php esc_html_e( 'To see the position affect the crop, give the image a display size or aspect ratio and use Cover for its object fit.', 'uplink-media-manager' ); ?></p>
+					</details>
+				</div>
 				<div class="uplink-mbb-settings-subsection"><h3>File replacement</h3><?php $this->toggle( 'file_replacement', 'Enable file replacement', $s, 'Preserves the attachment ID, metadata, folder assignments, and custom order. Keeping the existing URL requires the same final file type.' ); ?></div></section>
 			<section class="uplink-mbb-card"><h2>Gutenberg galleries and slideshows</h2><?php $this->toggle( 'collection_gallery', 'Enable gallery and slideshow blocks', $s, 'Adds Uplink Media Manager Gallery and Uplink Media Manager Slideshow to the WordPress block editor. Images come from the shared Uplink Media Manager folders.' ); ?><p>Choose a gallery layout or slideshow, with lightbox, caption and EXIF controls. New images added to the selected folder appear automatically.</p><p>Shortcode: <code>[uplink_mbb_gallery collection="your-folder-slug"]</code></p></section>
 			<?php elseif ( 'compression' === $tab ) : ?>

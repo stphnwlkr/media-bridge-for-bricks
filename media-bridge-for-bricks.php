@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Uplink Media Manager
  * Description: Manage WordPress media with folders, compression, galleries and optional Bricks integration.
- * Version: 1.3.2
+ * Version: 1.4.0
  * Author: Stephen Walker
  * License: GPL-3.0-or-later
  * Requires at least: 6.8
@@ -10,8 +10,8 @@
  * Text Domain: uplink-media-manager
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
-define( 'UPLINK_MBB_VERSION', '1.3.2' );
-define( 'UPLINK_MBB_ASSET_VERSION', '1.3.2' );
+define( 'UPLINK_MBB_VERSION', '1.4.0' );
+define( 'UPLINK_MBB_ASSET_VERSION', '1.4.0' );
 define( 'UPLINK_MBB_FILE', __FILE__ );
 define( 'UPLINK_MBB_PATH', plugin_dir_path( __FILE__ ) );
 define( 'UPLINK_MBB_URL', plugin_dir_url( __FILE__ ) );
@@ -58,7 +58,7 @@ function uplink_mbb_get_library_url( int $attachment_id = 0, string $action = ''
 }
 
 
-foreach ( array( 'provider-interface', 'taxonomy-provider', 'folder-provider', 'image-metadata', 'exif-map', 'bricks-dynamic-data', 'upload-workspace', 'cimo-optimization', 'folder-import-sources', 'folder-import', 'folder-cleanup', 'happyfiles-import', 'collection-gallery', 'file-replacement', 'image-references', 'image-conversion', 'image-sizes', 'native-media-library', 'admin', 'plugin' ) as $uplink_mbb_file ) {
+foreach ( array( 'provider-interface', 'taxonomy-provider', 'folder-provider', 'image-metadata', 'exif-map', 'bricks-dynamic-data', 'upload-workspace', 'cimo-optimization', 'folder-import-sources', 'folder-import', 'folder-cleanup', 'happyfiles-import', 'collection-gallery', 'file-replacement', 'focal-point', 'image-references', 'image-conversion', 'image-sizes', 'native-media-library', 'admin', 'plugin' ) as $uplink_mbb_file ) {
 	require_once UPLINK_MBB_PATH . 'includes/class-' . $uplink_mbb_file . '.php';
 }
 register_activation_hook( __FILE__, array( 'UplinkPress\\MediaBridgeForBricks\\Plugin', 'activate' ) );

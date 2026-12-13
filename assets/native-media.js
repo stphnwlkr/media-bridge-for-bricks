@@ -138,6 +138,9 @@
 		attachmentDate: document.getElementById( 'uplink-mbb-attachment-date' ),
 		attachmentCollectionOptions: document.getElementById( 'uplink-mbb-attachment-collection-options' ),
 		attachmentCompatibility: document.getElementById( 'uplink-mbb-attachment-compatibility' ),
+		attachmentFocalPoint: document.getElementById( 'uplink-mbb-attachment-focal-point' ),
+		attachmentFocalTab: document.getElementById( 'uplink-mbb-attachment-focal-tab' ),
+		attachmentFocalPanel: document.getElementById( 'uplink-mbb-attachment-focal-panel' ),
 		attachmentCompatibilityForm: document.getElementById( 'uplink-mbb-attachment-compatibility-form' ),
 		attachmentMainTab: document.getElementById( 'uplink-mbb-attachment-main-tab' ),
 		attachmentFileTab: document.getElementById( 'uplink-mbb-attachment-file-tab' ),
@@ -2301,6 +2304,16 @@
 	}
 
 	function renderAttachmentCompatibility( media ) {
+		const focal = elements.attachmentFocalPoint;
+		focal.replaceChildren();
+		const available = Boolean( media.focalPoint?.preview && window.uplinkFocalPoint );
+		elements.attachmentFocalTab.hidden = ! available;
+		elements.attachmentFocalTab.disabled = ! available;
+		if ( available ) {
+			window.uplinkFocalPoint.library( focal, media, config.ajaxUrl );
+		} else if ( 'focal' === activeDetailTab ) {
+			setAttachmentMetadataTab( 'main' );
+		}
 		if ( ! elements.attachmentCompatibility || ! elements.attachmentCompatibilityForm ) {
 			return;
 		}
@@ -2326,6 +2339,7 @@
 				return;
 			}
 			Object.assign( media, detailed );
+
 			renderAttachmentCompatibility( media );
 		} catch ( error ) {
 			if ( generation === attachmentCompatGeneration && currentAttachment?.id === media.id ) {
@@ -2348,6 +2362,7 @@
 		const activeTab = 'file' === requestedTab
 			|| ( 'exif' === requestedTab && exifAvailable )
 			|| ( 'optimization' === requestedTab && optimizationAvailable )
+			|| ( 'focal' === requestedTab && ! elements.attachmentFocalTab.hidden )
 			? requestedTab
 			: 'main';
 		if ( activeDetailTab !== activeTab ) resetAttachmentTabScroll();
@@ -2358,6 +2373,7 @@
 			[ 'file', elements.attachmentFileTab, elements.attachmentFilePanel ],
 			[ 'exif', elements.attachmentExifTab, elements.attachmentExif ],
 			[ 'optimization', elements.attachmentOptimizationTab, elements.attachmentOptimization ],
+			[ 'focal', elements.attachmentFocalTab, elements.attachmentFocalPanel ],
 		];
 		tabs.forEach( ( [ name, tab, panel ] ) => {
 			const selected = name === activeTab;
@@ -2425,6 +2441,7 @@
 		elements.attachmentFilename.textContent = media.filename || '—';
 		elements.attachmentPath.textContent = media.filePath || media.filename;
 		elements.attachmentFullPath.textContent = media.fullFilePath || media.url || '';
+
 		elements.attachmentReplace.hidden = ! media.canEdit || ! window.uplinkMbbReplacement;
 		elements.attachmentType.textContent = media.mime || media.fileType || '—';
 		elements.attachmentSize.textContent = media.fileSize || '—';
@@ -2437,6 +2454,9 @@
 		elements.attachmentDescription.value = media.description || '';
 		if ( elements.attachmentCompatibilityForm ) {
 			elements.attachmentCompatibilityForm.replaceChildren();
+			elements.attachmentFocalTab.hidden = true;
+			elements.attachmentFocalTab.disabled = true;
+			elements.attachmentFocalPoint.replaceChildren();
 			elements.attachmentCompatibility.hidden = true;
 			currentCompatSnapshot = '';
 		}
@@ -3123,7 +3143,7 @@
 	elements.attachmentDelete.addEventListener( 'click', () => currentAttachment && deleteMedia( [ currentAttachment.id ], true ) );
 	elements.attachmentPrevious.addEventListener( 'click', () => navigateAttachment( -1 ) );
 	elements.attachmentNext.addEventListener( 'click', () => navigateAttachment( 1 ) );
-	[ elements.attachmentMainTab, elements.attachmentFileTab, elements.attachmentExifTab, elements.attachmentOptimizationTab ].forEach( ( tab ) => {
+	[ elements.attachmentMainTab, elements.attachmentFileTab, elements.attachmentExifTab, elements.attachmentOptimizationTab, elements.attachmentFocalTab ].forEach( ( tab ) => {
 		tab.addEventListener( 'click', () => setAttachmentMetadataTab( tab.id.replace( 'uplink-mbb-attachment-', '' ).replace( '-tab', '' ) ) );
 
 	} );

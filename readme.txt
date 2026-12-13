@@ -4,7 +4,7 @@ Tags: media library, folders, image optimization, gallery, bricks
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.3.2
+Stable tag: 1.4.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -169,6 +169,13 @@ Lucide outline icons are included under ISC/MIT licenses. Source revision and fu
 17. Customize the Light palette with separate interface colors, contrast checks, and palette import/export.
 18. Customize the Dark palette independently from Light mode and preview the result in the manager.
 
+= Image focal points =
+Enable visual focal point pickers in the plugin settings. This option is off by default. In the Enhanced Media Manager, open an image and choose Focal point. Drag the marker, review the crop, and select Save focal point. Existing Media Focus Point attachment positions are available automatically.
+
+To override the default for one post, open Featured image focal point in the WordPress post sidebar, set the position, and save the post. Choose Use image default to clear the override.
+
+In Bricks, select a Media Library image in an Image element to use its attachment default, or use the Featured Image dynamic source for the post override. Use Cover and constrain the image dimensions to see the crop.
+
 == Installation ==
 
 1. Upload and activate Uplink Media Manager on a standard WordPress installation. Any theme is supported.
@@ -191,6 +198,12 @@ No ongoing synchronization runs. Import copies supported source folders and opti
 The plugin preserves its folders, assignments, settings, and metadata.
 
 == Changelog ==
+
+= 1.4.0 =
+* Add optional visual image focal points with a draggable marker, rule-of-thirds guides, and a live crop preview.
+* Set a default in the Enhanced Media Manager and an optional featured-image override in the WordPress post sidebar.
+* Apply positions as frontend CSS defaults in Bricks and WordPress so element styles can override them without `!important`.
+* Reuse existing attachment positions saved by Media Focus Point.
 
 [Full changelog on GitHub](https://github.com/stphnwlkr/media-bridge-for-bricks/blob/main/CHANGELOG.md).
 
